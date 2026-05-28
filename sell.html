@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পণ্য বিক্রি ও মেমো</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body>
+
+    <nav>
+        <h2>তুহিন লাইব্রেরী এন্ড স্টেশনারী</h2>
+        <div class="nav-links">
+            <a href="index.html">ড্যাশবোর্ড</a>
+            <a href="stock.html">স্টক লিস্ট</a>
+            <a href="sell.html" class="active">পণ্য বিক্রি</a>
+            <a href="orders.html">অর্ডার ট্র্যাকিং</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <h2>পণ্য বিক্রি</h2>
+
+        <div class="form-container">
+            <h3>পণ্য খুঁজুন ও কার্টে যোগ করুন</h3>
+            <div class="form-group">
+                <input type="text" id="searchProduct" placeholder="পণ্যের নাম বা বারকোড লিখুন..." onkeyup="searchStockItems()">
+                <input type="date" id="memoDate">
+            </div>
+            <div id="searchResultDropdown" style="background: #fff; border: 1px solid #ddd; max-height: 200px; overflow-y: auto; display: none; margin-top: 5px; border-radius: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 5px;"></div>
+        </div>
+
+        <div class="table-responsive">
+            <h4>কার্ট লিস্ট (Cart List)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>পণ্যের নাম</th>
+                        <th>ইউনিট টাইপ</th>
+                        <th>পরিমাণ (Qty)</th>
+                        <th>একক মূল্য (৳)</th>
+                        <th>মোট টাকা (৳)</th>
+                        <th>বাদ</th>
+                    </tr>
+                </thead>
+                <tbody id="cartTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="form-container">
+            <div class="form-group" style="align-items: center;">
+                <label style="font-weight: bold;">ডিসকাউন্ট দিন (%):</label>
+                <input type="number" id="cartDiscountPercent" placeholder="০-১০০%" value="0" min="0" max="100" style="max-width: 150px;">
+                <button onclick="checkoutAndPrint()" style="background-color: #e67e22;">মেমো প্রিন্ট ও বিক্রি নিশ্চিত করুন</button>
+            </div>
+        </div>
+
+        <div id="printarea" class="memo-box" style="display: none;">
+            <div class="memo-header">
+                <h1>তুহিন লাইব্রেরী এন্ড স্টেশনারী</h1>
+                <p>ক-১৪৮, কুড়িল, কাজীবাড়ী মসজিদ সংলগ্ন, ভাটারা, ঢাকা-১২২৯<br>মোবাইল: ০১৭২১-৩৫৫২০৩</br></p>
+                <p><b>তারিখ:</b> <span id="mDate">--/--/----</span></p>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>পণ্যের বিবরণ</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট টাকা</th></tr>
+                </thead>
+                <tbody id="memoTableBody"></tbody>
+            </table>
+            <div style="text-align: right; margin-top: 20px; font-size: 16px; line-height: 1.6;">
+                <p>মোট বিল: ৳ <span id="memoSubTotal">0</span></p>
+                <p>ডিসকাউন্ট (<span id="memoDiscountRate">0</span>%): ৳ <span id="memoDiscountAmount">0</span></p>
+                <h3>সর্বমোট দেয়: ৳ <span id="memoGrandTotal">0</span></h3>
+            </div>
+            <div class="memo-footer">
+                <p>ক্রেতার স্বাক্ষর: ______________</p>
+                <p style="color: blue; font-weight: bold;">Tuhin</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="sell.js"></script>
+</body>
+</html>

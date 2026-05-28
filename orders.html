@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অর্ডার ট্র্যাকিং</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <style>
+        /* 🖨️ প্রিন্ট করার সময় ১ পেজে রাখার বিশেষ সিএসেস */
+        @media print {
+            body * { visibility: hidden; }
+            #printarea, #printarea * { visibility: visible; }
+            #printarea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100% !important;
+                max-width: 100% !important;
+                border: none !important;
+                padding: 10px !important;
+                box-shadow: none !important;
+            }
+            nav, .main-content > h2, .form-container, .table-responsive, button, h4 {
+                display: none !important;
+            }
+            @page { size: auto; margin: 10mm; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h2>তুহিন লাইব্রেরী এন্ড স্টেশনারী</h2>
+        <div class="nav-links">
+            <a href="index.html">ড্যাশবোর্ড</a>
+            <a href="stock.html">স্টক লিস্ট</a>
+            <a href="sell.html">পণ্য বিক্রি</a>
+            <a href="orders.html" class="active">অর্ডার ট্র্যাকিং</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <h2>অর্ডার বুকিং ও ট্র্যাকিং</h2>
+
+        <div class="form-container">
+            <h3>অর্ডার ফর্ম</h3>
+            <div class="form-group">
+                <input type="text" id="oName" placeholder="কাস্টমারের নাম" required>
+                <input type="text" id="oPhone" placeholder="ফোন নাম্বার" required>
+                <input type="text" id="oDetails" placeholder="বই/পণ্যের বিবরণ" required>
+                <input type="text" id="oCompany" placeholder="কোম্পানি / প্রকাশনী">
+                <input type="number" id="oTotalPrice" placeholder="মোট দাম" oninput="calculateDue()">
+                <input type="number" id="oAdvance" placeholder="অগ্রিম জমা" oninput="calculateDue()" required>
+                <input type="text" id="oDue" placeholder="বাকি টাকা: ৳ ০" disabled style="background: #eee; font-weight: bold;">
+                <input type="date" id="oDate">
+                <button onclick="saveOrder()">অর্ডার সেভ ও মেমো প্রিন্ট</button>
+            </div>
+        </div>
+
+        <div class="form-container" style="background: #ebf5fb; border-left: 5px solid #3498db;">
+            <h3>🔎 কাস্টমার লাইভ ট্র্যাকিং</h3>
+            <input type="text" id="orderSearch" placeholder="অর্ডার আইডি বা মোবাইল নাম্বার দিয়ে সার্চ করুন..." onkeyup="filterBothTables()" style="padding: 14px; width: 100%; border: 2px solid #3498db; border-radius: 8px; font-size: 16px;">
+        </div>
+
+        <div class="table-responsive">
+            <h4 style="color: #e67e22; margin-bottom: 10px;">⏳ পেন্ডিং অর্ডার তালিকা</h4>
+            <table>
+                <thead>
+                    <tr><th>আইডি</th><th>কাস্টমার</th><th>বিবরণ</th><th>কোম্পানি</th><th>মোট বিল</th><th>অগ্রিম</th><th>বাকি</th><th>তারিখ</th><th>অ্যাকশন</th></tr>
+                </thead>
+                <tbody id="orderTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="table-responsive" style="border-top: 4px solid #2ecc71;">
+            <h4 style="color: #2ecc71; margin-bottom: 10px;">✅ ডেলিভারি সম্পন্ন তালিকা</h4>
+            <table>
+                <thead>
+                    <tr><th>আইডি</th><th>কাস্টমার</th><th>বিবরণ</th><th>মূল বিল</th><th>ডিসকাউন্ট</th><th>পেইড ক্যাশ</th><th>ডেলিভারি তারিখ</th><th>স্ট্যাটাস</th></tr>
+                </thead>
+                <tbody id="deliveredTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="printarea" style="display: none; width: 100%; max-width: 580px; margin: 20px auto; padding: 20px; border: 1px solid #333; background: #fff; position: relative; box-sizing: border-box; font-family: Arial, sans-serif;">
+            
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); font-size: 50px; color: rgba(0,0,0,0.03); font-weight: bold; pointer-events: none; user-select: none;">
+                PAID & DELIVERED
+            </div>
+
+            <div style="text-align: center; margin-bottom: 15px; border-bottom: 2px dashed #333; padding-bottom: 10px;">
+                <h1 style="font-size: 24px; font-weight: bold; color: #2c3e50; margin: 0 0 5px 0;">তুহিন লাইব্রেরী এন্ড স্টেশনারী</h1>
+                <p style="font-size: 12px; margin: 2px 0; color: #555;"> ক-১৪৮, কুড়িল, কাজীবাড়ী মসজিদ সংলগ্ন, ভাটারা, ঢাকা-১২২৯ | মোবাইল: ০১৭২১-৩৫৫২০৩</p>
+                <div style="margin-top: 5px;"><span id="memoTitleType" style="border: 1px solid #333; padding: 2px 10px; font-size: 12px; font-weight: bold;">অর্ডার রসিদ</span></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px;">
+                <p><b>মেমো নং:</b> <span id="orId" style="font-weight: bold; color: #c0392b;">---</span></p>
+                <p><b>তারিখ:</b> <span id="orDate">--/--/----</span></p>
+            </div>
+
+            <div style="font-size: 13px; line-height: 1.8; border: 1px dashed #aaa; padding: 10px; border-radius: 4px; margin-bottom: 15px; background: #fafafa;">
+                <p><b>কাস্টমারের নাম:</b> <span id="orName">---</span></p>
+                <p><b>মোবাইল নাম্বার:</b> <span id="orPhone">---</span></p>
+                <p><b>বই/পণ্যের বিবরণ:</b> <span id="orDetails">---</span></p>
+                <p><b>কোম্পানি/প্রকাশনী:</b> <span id="orCompany">---</span></p>
+            </div>
+
+            <div style="text-align: right; font-size: 13px; line-height: 1.6; border-top: 1px solid #333; padding-top: 5px;">
+                <p>মোট চুক্তিমূল্য: ৳ <span id="orTotalPrice">0</span></p>
+                <p>বুকিং অগ্রিম জমা: (-) ৳ <span id="orAdvance">0</span></p>
+                <p>ডেলিভারি ডিসকাউন্ট: (-) ৳ <span id="orDiscount">0</span></p>
+                <p style="font-size: 14px; font-weight: bold; margin-top: 3px; border-top: 1px dashed #aaa; padding-top: 3px;">চূড়ান্ত নগদ আদায়: ৳ <span id="orFinalPaid">0</span></p>
+            </div>
+            
+            <div style="margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end;">
+                <div style="text-align: center; width: 150px;">
+                    <p style="border-top: 1px solid #aaa; padding-top: 3px; font-size: 11px;">কাস্টমারের স্বাক্ষর</p>
+                </div>
+                
+                <div style="text-align: center; width: 180px; position: relative;">
+                    <div style="font-family: 'Georgia', cursive, serif; font-style: italic; font-size: 16px; color: #2980b9; font-weight: bold; transform: rotate(-3deg); margin-bottom: -2px;">
+                        Tuhin
+                    </div>
+                    <div style="position: absolute; right: 10px; bottom: 10px; width: 45px; height: 45px; border: 1.5px dashed rgba(41, 128, 185, 0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; color: rgba(41, 128, 185, 0.4); font-weight: bold; transform: rotate(15deg); pointer-events: none;">
+                        VERIFIED
+                    </div>
+                    <p style="border-top: 1px solid #333; padding-top: 3px; font-size: 11px; font-weight: bold; text-transform: uppercase;">
+                        
+                    </p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 25px; border-top: 1px solid #eee; padding-top: 5px;">
+                <p style="font-size: 10px; color: #777;">আমাদের সাথে থাকার জন্য ধন্যবাদ।</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="orders.js"></script>
+</body>
+</html>

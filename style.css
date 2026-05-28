@@ -1,0 +1,380 @@
+/*------------------------------------------------------------------
+  ১. গ্লোবাল ভেরিয়েবল এবং রিসেট সেটআপ (কম্পিউটার ও মোবাইল বান্ধব)
+-------------------------------------------------------------------*/
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #2ecc71;
+    --warning-color: #e67e22;
+    --danger-color: #e74c3c;
+    --bg-color: #f4f6f9;
+    --text-color: #333;
+    --card-bg: #ffffff;
+    --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    overflow-x: hidden; /* মোবাইলে স্ক্রিন যেন ডানে-বামে নড়াচড়া না করে */
+}
+
+/*------------------------------------------------------------------
+  ২. রেসপনসিভ নেভিগেশন বার (মোবাইলে অটোমেটিক নিচে নেমে যাবে)
+-------------------------------------------------------------------*/
+nav {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    animation: slideDown 0.6s ease;
+}
+
+nav h2 { 
+    margin: 0; 
+    font-size: 24px;
+    letter-spacing: 0.5px;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap; /* মোবাইলে জায়গা না হলে নিচে নামবে */
+    gap: 10px;
+}
+
+.nav-links a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+    position: relative;
+}
+
+/* নেভিগেশন লিংকের নিচের সুন্দর অ্যানিমেশন লাইন */
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: var(--secondary-color);
+    transition: var(--transition-smooth);
+    transform: translateX(-50%);
+}
+
+.nav-links a:hover::after, .nav-links a.active::after {
+    width: 80%;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/*------------------------------------------------------------------
+  ৩. মেইন কন্টেন্ট এবং অ্যানিমেটেড কার্ড গ্রিড
+-------------------------------------------------------------------*/
+.main-content { 
+    padding: 30px 20px; 
+    max-width: 1300px; 
+    margin: 0 auto; 
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+h2 {
+    margin-bottom: 25px;
+    color: var(--bg-colors);
+    font-weight: 600;
+    font-style: italic;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+/* প্রিমিয়াম হোভার অ্যানিমেশন যুক্ত কার্ড */
+.card {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 50px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+    border-left: 5px solid var(--secondary-color);
+    transition: var(--transition-smooth);
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 20px rgba(0,0,0,0.08);
+}
+
+.card h3 { 
+    margin: 0 0 12px 0; 
+    font-size: 14px; 
+    color: #7f8c8d; 
+    text-transform: uppercase; 
+}
+.card p { 
+    margin: 0; 
+    font-size: 26px; 
+    font-weight: bold; 
+    color: var(--primary-color); 
+}
+
+/*------------------------------------------------------------------
+  ৪. ফর্ম এবং ইনপুট ফিল্ড ডিজাইন (টাচ ফ্রেন্ডলি)
+-------------------------------------------------------------------*/
+.form-container, .table-responsive {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.02);
+    margin-bottom: 30px;
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+.form-group { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 15px; 
+}
+
+.form-group input, .form-group select, .form-group button {
+    padding: 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 15px;
+    flex: 1;
+    min-width: 200px;
+    transition: var(--transition-smooth);
+    outline: none;
+}
+
+/* ইনপুট বক্সে ক্লিক করলে গ্লো অ্যানিমেশন */
+.form-group input:focus, .form-group select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+/* বাটন অ্যানিমেশন */
+.form-group button, .btn-edit, .btn-danger {
+    background-color: var(--success-color);
+    color: white;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(46, 204, 113, 0.2);
+}
+
+.form-group button:hover, .btn-edit:hover, .btn-danger:hover {
+    filter: brightness(1.08);
+    transform: scale(1.02);
+}
+
+.form-group button:active, .btn-edit:active, .btn-danger:active {
+    transform: scale(0.98);
+}
+
+/*------------------------------------------------------------------
+  ৫. রেসপনসিভ ও ক্লিন টেবিল লেআউট
+-------------------------------------------------------------------*/
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    text-align: left; 
+    margin-top: 10px; 
+}
+
+th, td { 
+    padding: 16px; 
+    border-bottom: 1px solid #f0f0f0; 
+}
+th { 
+    background-color: #f8f9fa; 
+    color: var(--primary-color); 
+    font-weight: 600; 
+}
+
+tr { 
+    transition: var(--transition-smooth); 
+}
+tr:hover { 
+    background-color: #fcfdfe; 
+}
+
+.product-img { 
+    width: 80px; 
+    height: 80px; 
+    object-fit: cover; 
+    border-radius: 50px; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: var(--transition-smooth);
+}
+.product-img:hover { 
+    transform: scale(1.2); 
+}
+
+.btn-edit { 
+    background-color: var(--secondary-color); 
+    padding: 8px 14px; 
+    border-radius: 30px; 
+    margin-right: 5px; 
+    box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2); 
+}
+.btn-danger { 
+    background-color: var(--danger-color); 
+    padding: 8px 14px; 
+    border-radius: 30px; 
+    box-shadow: 0 4px 6px rgba(231, 76, 60, 0.2); 
+}
+
+/* ড্রপডাউন সার্চ রেজাল্ট অ্যানিমেশন */
+#searchResultDropdown div {
+    transition: var(--transition-smooth);
+}
+#searchResultDropdown div:hover {
+    background-color: #ebf5fb;
+    padding-left: 30px; /* হালকা ডানে সরবে */
+}
+
+/*------------------------------------------------------------------
+  ৬. মেমো এবং প্রিন্ট লেআউট
+-------------------------------------------------------------------*/
+.memo-box { 
+    background: #fff; 
+    padding: 40px; 
+    border: 1px solid #ddd; 
+    max-width: 600px; 
+    margin: 20px auto; 
+    border-radius: 25px; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+}
+.memo-header { 
+    text-align: center; 
+    margin-bottom: 30px; 
+}
+.memo-footer { 
+    display: flex; 
+    justify-content: space-between; 
+    margin-top: 40px;
+    font-style: italic; 
+}
+
+@media print {
+    body * { 
+        visibility: hidden; 
+    }
+    #printarea, #printarea * { 
+        visibility: visible; 
+    }
+    #printarea { 
+        position: absolute; 
+        left: 0; 
+        top: 0; 
+        width: 100%; 
+        box-shadow: none; 
+        border: none; 
+    }
+}
+
+/*------------------------------------------------------------------
+  ৭. কি-ফ্রেম অ্যানিমেশন কোড সমূহ (CSS Animations)
+-------------------------------------------------------------------*/
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+    }
+    to { 
+        opacity: 1; 
+    }
+}
+
+@keyframes slideDown {
+    from { 
+        transform: translateY(-100%); 
+    }
+    to { transform: translateY(0); 
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/*------------------------------------------------------------------
+  ৮. মোবাইল ও ট্যাবলেট রেসপনসিভনেস (Media Queries)
+-------------------------------------------------------------------*/
+@media (max-width: 768px) {
+    nav {
+        flex-direction: column; /* মোবাইলে লোগো ও মেনু উপর-নিচে হবে */
+        gap: 15px;
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .nav-links {
+        justify-content: center;
+        width: 100%;
+    }
+    
+    .nav-links a {
+        font-size: 14px;
+        padding: 6px 12px;
+        flex: 1; /* বাটনগুলো সমান বড় হবে */
+        text-align: center;
+    }
+
+    .main-content {
+        padding: 15px 10px;
+    }
+
+    .form-container, .table-responsive {
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .form-group input, .form-group select, .form-group button {
+        min-width: 100%; /* মোবাইলে প্রতিটি ইনপুট ফুল স্ক্রিন চওড়া হবে */
+    }
+
+    th, td {
+        padding: 10px 6px;
+        font-size: 13px; /* টেবিলের লেখা মোবাইলে একটু ছোট হবে যেন স্ক্রিনে ধরে */
+    }
+
+    .btn-edit, .btn-danger {
+        padding: 6px 10px;
+        font-size: 12px;
+        display: block; /* মোবাইলে অ্যাকশন বাটনগুলো উপর-নিচে হবে */
+        margin: 5px 0;
+        width: 100%;
+        text-align: center;
+    }
+}
